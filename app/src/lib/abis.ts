@@ -9,6 +9,15 @@ const guard = [
   "error NoProvenPqcKey(address account)",
   "error BadPqcSignature()",
   "error IsPaused(uint256 until)",
+  "error NotFound()", "error BadParams()", "error WrongPhase()", "error NotAllowed()",
+  "error ExceedsHardCap()", "error BelowMinimum()", "error NotRequested()", "error DelayNotElapsed()",
+  "error MilestoneNotReady()", "error AlreadyReleased()", "error AlreadyClaimed()", "error AlreadyRevealed()",
+  "error AlreadyWithdrawn()", "error BadEscrowState()", "error BadReveal()", "error BidAboveDeposit()",
+  "error DepositTooLow(uint256 required)", "error HasBids()", "error LockTooLong()", "error NoBid()",
+  "error NoSuchLock()", "error NotOwner()", "error NotRefundable()", "error NothingToClaim()",
+  "error NothingToWithdraw()", "error StillLocked(uint256 unlockTime)", "error TimeoutNotReached()",
+  "error TransferFailed()", "error UnlockTimeInPast()", "error ZeroValue()", "error NotGuardian()",
+  "error PauseCooldown(uint256 allowedAfter)", "error Reentrancy()",
 ] as const;
 
 const ledger = [

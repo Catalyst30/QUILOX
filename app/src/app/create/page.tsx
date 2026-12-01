@@ -11,6 +11,7 @@ import { toWei } from "@/lib/format";
 import { putJson } from "@/lib/storage";
 import { useTx } from "@/lib/tx";
 import { useWallet } from "@/lib/wallet";
+import { parseAccount } from "@/lib/qorAddress";
 
 const erc721 = parseAbi(["function approve(address to, uint256 tokenId)"]);
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
@@ -35,7 +36,9 @@ export default function CreateLot() {
     const now = BigInt((await publicClient.getBlock()).timestamp);
     const bidEnd = now + BigInt(Math.round(Number(f.bidHours) * 3600));
     const revealEnd = bidEnd + BigInt(Math.round(Number(f.revealHours) * 3600));
-    const hasAgent = f.agent.startsWith("0x");
+    let agent: Address | undefined;
+    try { agent = f.agent.trim() ? parseAccount(f.agent) : undefined; } catch (err) { window.alert(err instanceof Error ? err.message : "Invalid escrow agent address."); return; }
+    const hasAgent = Boolean(agent);
     const hasNft = f.nft.startsWith("0x");
     if (hasNft) {
       await send({ address: f.nft as Address, abi: erc721, functionName: "approve", args: [contract, BigInt(f.tokenId || "0")], done: "NFT approved for escrow." });
@@ -48,7 +51,7 @@ export default function CreateLot() {
         reservePrice: toWei(f.reserve),
         bidEnd,
         revealEnd,
-        escrowAgent: hasAgent ? (f.agent as Address) : ZERO,
+        escrowAgent: agent ?? ZERO,
         deliveryWindow: hasAgent ? BigInt(Number(f.deliveryDays) * 86400) : 0n,
         noRevealPenaltyBps: Math.round(Number(f.penalty) * 100),
         nft: hasNft ? (f.nft as Address) : ZERO,

@@ -11,6 +11,7 @@ import { openBundle, sealBytes, sha256Hex, type Recipient, type SealedBundle } f
 import { putBytes } from "@/lib/storage";
 import { useTx } from "@/lib/tx";
 import { useWallet } from "@/lib/wallet";
+import { parseAccount } from "@/lib/qorAddress";
 
 const KINDS = ["Provenance", "Appraisal", "KYC", "Condition report", "Legal contract", "Other"];
 
@@ -48,8 +49,7 @@ export default function Documents() {
     setMsg(undefined);
     const registry = need(ADDRESSES.registry, "Registry");
     const addrs = Array.from(new Set([account, ...recipients.split(/[\s,]+/).filter(Boolean)].map((a) => {
-      if (!isAddress(a)) throw new Error(`"${a}" is not a valid address.`);
-      return getAddress(a);
+      return parseAccount(a);
     })));
     const list: Recipient[] = [];
     for (const address of addrs) {

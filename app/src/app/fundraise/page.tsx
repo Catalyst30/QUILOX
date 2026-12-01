@@ -11,6 +11,7 @@ import { hasPqcSigner, signIntent } from "@/lib/pqcSigner";
 import { putJson } from "@/lib/storage";
 import { useTx } from "@/lib/tx";
 import { useWallet } from "@/lib/wallet";
+import { parseAccount } from "@/lib/qorAddress";
 
 type Round = {
   creator: Address; approver: Address; deadline: bigint; releaseDelay: bigint; allowlistOn: boolean;
@@ -63,6 +64,8 @@ export default function Fundraise() {
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
+    let approver: Address;
+    try { approver = parseAccount(f.approver); } catch (err) { window.alert(err instanceof Error ? err.message : "Invalid approver address."); return; }
     const splits = f.splits.split(",").map((s) => Math.round(Number(s) * 100));
     const now = BigInt((await publicClient.getBlock()).timestamp);
     const deadline = now + BigInt(Math.round(Number(f.days) * 86400));
@@ -70,7 +73,7 @@ export default function Fundraise() {
     const metadataURI = await putJson({ title: f.title });
     await call("createRound", [{
       softCap: toWei(f.soft), hardCap: toWei(f.hard), minContribution: toWei(f.min), deadline,
-      releaseDelay: BigInt(Math.round(Number(f.delay) * 86400)), approver: f.approver as Address,
+      releaseDelay: BigInt(Math.round(Number(f.delay) * 86400)), approver,
       allowlistOn: f.allowlist, dossierHash: keccak256(toHex(f.title)), metadataURI,
       milestoneBps: splits, milestoneUnlock: unlocks,
     }], "Round created.");

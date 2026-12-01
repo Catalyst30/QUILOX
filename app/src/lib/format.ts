@@ -43,6 +43,10 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("User rejected") || msg.includes("denied")) return "You cancelled the request in your wallet.";
   if (/window/i.test(msg) && /(authori|admit|refus)/i.test(msg))
     return "QoreChain refused the transaction. Open a post-quantum EVM authorization window for this account, then try again.";
+  if (msg.includes("BadParams"))
+    return "A value was rejected. For a round: the approver must be a different account from you, soft cap must not exceed hard cap, approval wait must be 1 to 30 days, and the split must add up to 100. For a lot: check the reserve and the window lengths.";
+  if (msg.includes("WrongPhase")) return "That action isn't available at this stage.";
+  if (msg.includes("NotAllowed")) return "This account isn't allowed to do that.";
   const short = msg.split("\n")[0];
   return short.length > 220 ? short.slice(0, 220) + "…" : short;
 }
