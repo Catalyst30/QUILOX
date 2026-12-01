@@ -193,3 +193,27 @@ main.wrap > .page-title { text-align: center; }
 main.wrap > .page-title p { margin-left: auto; margin-right: auto; }
 main.wrap > h2 { text-align: center; }
 main.wrap > .lots, main.wrap > .panel, main.wrap > form { width: 100%; }
+
+/* Problem and solution section */
+.ps-head { text-align: center; max-width: 760px; margin: 0 auto 48px; }
+.ps-head .sec-title { max-width: none; margin-left: auto; margin-right: auto; }
+.ps-head .sec-lead { margin-left: auto; margin-right: auto; }
+.ps-labels { display: grid; grid-template-columns: 1fr 48px 1fr; margin-bottom: 14px; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.ps-label.bad { color: var(--wax); }
+.ps-label.good { color: var(--ok); }
+.ps-row { display: grid; grid-template-columns: 1fr 48px 1fr; align-items: stretch; margin-bottom: 16px; }
+.ps-card { border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.ps-card.bad { background: rgba(224, 80, 90, .06); border-color: rgba(224, 80, 90, .28); }
+.ps-card.good { background: rgba(85, 197, 144, .06); border-color: rgba(85, 197, 144, .3); }
+.ps-card h3 { font-size: 1.15rem; margin: 0 0 6px; }
+.ps-card p { margin: 0; color: var(--muted); font-size: .95rem; max-width: none; }
+.ps-tag { display: none; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; }
+.ps-card.bad .ps-tag { color: var(--wax); }
+.ps-card.good .ps-tag { color: var(--ok); }
+.ps-arrow { display: grid; place-items: center; color: var(--accent); font-size: 1.4rem; }
+@media (max-width: 800px) {
+  .ps-labels { display: none; }
+  .ps-row { grid-template-columns: 1fr; }
+  .ps-arrow { padding: 6px 0; transform: rotate(90deg); }
+  .ps-tag { display: block; }
+}

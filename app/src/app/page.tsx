@@ -98,6 +98,29 @@ function RecentLots() {
   );
 }
 
+const problemSolutions = [
+  {
+    problem: { title: "Open bids get sniped and front-run", text: "On a public chain every bid is readable the moment it lands. Bots and rivals see your ceiling and react before the auction ends." },
+    solution: { title: "Sealed bids, opened together", text: "Bidders commit a hash and lock collateral. Amounts stay hidden until the reveal window, so there is nothing to snipe." },
+  },
+  {
+    problem: { title: "Classical keys won't stay safe", text: "Funds guarded only by today's signatures could be forged by a future quantum computer." },
+    solution: { title: "Post-quantum protection", text: "Withdrawals, payouts and milestone approvals can require an ML-DSA-87 signature, and accounts must hold a registered, proven key." },
+  },
+  {
+    problem: { title: "Winners vanish, sellers don't deliver", text: "A bidder can win and walk away, or a seller can take payment and never ship the painting." },
+    solution: { title: "Collateral and delivery escrow", text: "Bidders who don't reveal forfeit a penalty to the seller. With an escrow agent, payment is held until the buyer confirms delivery or the window passes." },
+  },
+  {
+    problem: { title: "Provenance papers leak", text: "Appraisals, certificates and condition reports get emailed around in the clear or posted publicly." },
+    solution: { title: "Encrypted documents", text: "Files are sealed in your browser with ML-KEM-1024 to the addresses you choose. The chain stores only a hash." },
+  },
+  {
+    problem: { title: "Fundraisers can take the money and run", text: "When one person controls the wallet, backers have no protection if a project stalls or disappears." },
+    solution: { title: "Milestone-based releases", text: "Every release needs a post-quantum-signed approval from an independent approver, and backers can recover the unreleased balance if the round is halted." },
+  },
+];
+
 export default function Home() {
   return (
     <div className="home">
@@ -128,6 +151,48 @@ export default function Home() {
         </section>
       </div>
 
+      {/* Problem and solution */}
+      <section className="sec">
+        <div className="inner">
+          <Reveal>
+            <div className="ps-head">
+              <span className="kicker">The problem and the solution</span>
+              <h2 className="sec-title">High-value sales deserve better than open bids and blind trust.</h2>
+              <p className="sec-lead">
+                Public blockchains show every bid the moment it lands, classical keys won't stay safe forever, and sales that rely on trust still go wrong. Quilox fixes each of these in the contracts themselves.
+              </p>
+            </div>
+          </Reveal>
+          <div className="ps-labels" aria-hidden="true">
+            <span className="ps-label bad">The problem</span>
+            <span />
+            <span className="ps-label good">How Quilox solves it</span>
+          </div>
+          {problemSolutions.map((row, i) => (
+            <Reveal key={row.problem.title} delay={i * 60}>
+              <div className="ps-row">
+                <div className="ps-card bad">
+                  <span className="ps-tag">Problem</span>
+                  <h3>{row.problem.title}</h3>
+                  <p>{row.problem.text}</p>
+                </div>
+                <div className="ps-arrow" aria-hidden="true">&rarr;</div>
+                <div className="ps-card good">
+                  <span className="ps-tag">Solution</span>
+                  <h3>{row.solution.title}</h3>
+                  <p>{row.solution.text}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+          <Reveal>
+            <div className="center" style={{ marginTop: 32 }}>
+              <Link href="/create" className="btn lg">Try a sealed auction</Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* How a sale works */}
       <section className="sec">
         <div className="inner">
@@ -154,28 +219,6 @@ export default function Home() {
                 <div className="n">III</div>
                 <h3>Reveal</h3>
                 <p>Bids are opened in the reveal window. The highest valid bid at or above the reserve wins, and everyone else can claim their collateral back.</p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Why sealed */}
-      <section className="sec alt">
-        <div className="inner">
-          <Reveal>
-            <div className="split">
-              <div>
-                <span className="kicker">Why sealed</span>
-                <h2 className="sec-title">A public bid is a leaked bid.</h2>
-              </div>
-              <div>
-                <p>
-                  On an open blockchain, every bid is readable the moment it lands. Bots and rivals can see your ceiling and react before the auction has even started.
-                </p>
-                <p>
-                  Quilox commits to each bid with a hash, so the amount is only revealed after bidding closes. Payouts and releases are protected by post-quantum signatures, so a classical key alone cannot move funds.
-                </p>
               </div>
             </div>
           </Reveal>
