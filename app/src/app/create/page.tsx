@@ -58,7 +58,7 @@ export default function CreateLot() {
       }],
       done: "Lot listed.",
     });
-    if (hash) setTimeout(() => router.push("/"), 1500);
+    if (hash) setTimeout(() => router.push("/auctions"), 1500);
   }
 
   return (

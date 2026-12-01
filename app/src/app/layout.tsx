@@ -4,6 +4,7 @@ import "./globals.css";
 import { WalletProvider } from "@/lib/wallet";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import WindowBanner from "@/components/WindowBanner";
 
 const display = Bodoni_Moda({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -20,7 +21,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <WalletProvider>
           <Header />
-          <main className="wrap">{children}</main>
+          <main className="wrap">
+            <WindowBanner />
+            {children}
+          </main>
           <Footer />
         </WalletProvider>
       </body>

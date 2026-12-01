@@ -1,4 +1,5 @@
 import { formatEther, parseEther, type Address } from "viem";
+import { toQorAddress } from "./qorAddress";
 
 export const qor = (v: bigint, digits = 4) => {
   const s = formatEther(v);
@@ -9,6 +10,11 @@ export const qor = (v: bigint, digits = 4) => {
 
 export const toWei = (s: string) => parseEther(s.trim() || "0");
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+/** An account shown the QoreChain way: qor1… (the same 20 bytes as the 0x… address). */
+export const shortQor = (a: string) => {
+  const q = a.startsWith("0x") && a.length === 42 ? toQorAddress(a as Address) : a;
+  return `${q.slice(0, 8)}…${q.slice(-6)}`;
+};
 export const isZero = (a: Address) => /^0x0{40}$/i.test(a);
 
 export function when(ts: bigint | number) {

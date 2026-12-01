@@ -9,7 +9,7 @@ import TxNote from "@/components/TxNote";
 import { auctionAbi } from "@/lib/abis";
 import { publicClient } from "@/lib/clients";
 import { ADDRESSES, CHAIN_ID } from "@/lib/config";
-import { isZero, qor, short, toWei, when } from "@/lib/format";
+import { isZero, qor, short, shortQor, toWei, when } from "@/lib/format";
 import { loadAuction, loadMetaFor, STAGES, type AuctionData, type LotMeta } from "@/lib/listings";
 import { loadBid, newSalt, saveBid, sealedRefOf } from "@/lib/bids";
 import { createKemKeys, loadKemKeys } from "@/lib/keys";
@@ -88,19 +88,19 @@ export default function AuctionPage() {
         <h1 style={{ fontSize: "clamp(2rem,5vw,3.2rem)" }}>{meta?.title ?? `Lot ${id}`}</h1>
         {meta?.description && <p>{meta.description}</p>}
         <dl className="facts">
-          <dt>Seller</dt><dd title={a.seller}>{short(a.seller)}{isSeller && " (you)"}</dd>
+          <dt>Seller</dt><dd title={a.seller}>{shortQor(a.seller)}{isSeller && " (you)"}</dd>
           <dt>Reserve</dt><dd>{qor(a.reservePrice)}</dd>
           <dt>Bidding closes</dt><dd>{when(a.bidEnd)}</dd>
           <dt>Reveal ends</dt><dd>{when(a.revealEnd)}</dd>
           <dt>Sealed bids</dt><dd>{String(a.bidCount)}</dd>
           <dt>Delivery escrow</dt>
-          <dd>{isZero(a.escrowAgent) ? "None. The seller is paid at settlement." : `Agent ${short(a.escrowAgent)}, ${Number(a.deliveryWindow) / 86400} day window`}</dd>
+          <dd>{isZero(a.escrowAgent) ? "None. The seller is paid at settlement." : `Agent ${shortQor(a.escrowAgent)}, ${Number(a.deliveryWindow) / 86400} day window`}</dd>
           {a.noRevealPenaltyBps > 0 && (<><dt>No-reveal penalty</dt><dd>{a.noRevealPenaltyBps / 100}% of collateral</dd></>)}
           {!isZero(a.nft) && (<><dt>NFT certificate</dt><dd>{short(a.nft)} #{String(a.tokenId)}</dd></>)}
           <dt>Dossier hash</dt><dd>{a.assetHash}</dd>
         </dl>
         {stage >= 3 && !isZero(a.winner) && (
-          <div className="note ok">Winning bid {qor(a.winningBid)} by {short(a.winner)}. Escrow: {ESCROW[a.escrow]}.</div>
+          <div className="note ok">Winning bid {qor(a.winningBid)} by {shortQor(a.winner)}. Escrow: {ESCROW[a.escrow]}.</div>
         )}
         {stage >= 2 && isZero(a.winner) && stage !== 4 && <div className="note">No bid met the reserve.</div>}
       </div>

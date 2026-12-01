@@ -1,12 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { fetchEvmWindow, fetchPqKeyStatus } from "@qorechain/qoresign/network";
-import { REST_URL } from "@/lib/config";
-import { toQorAddress } from "@/lib/qorAddress";
 import { useWallet } from "@/lib/wallet";
-
-type Status = { registered: boolean; live: boolean } | "error" | undefined;
+import { usePqStatus } from "@/lib/pqStatus";
 
 /**
  * Shows the two things QoreChain checks before it admits an EVM transaction from this account:
@@ -14,30 +9,7 @@ type Status = { registered: boolean; live: boolean } | "error" | undefined;
  */
 export default function WindowBadge() {
   const { account } = useWallet();
-  const [status, setStatus] = useState<Status>();
-
-  useEffect(() => {
-    if (!account) return;
-    let cancelled = false;
-    const address = toQorAddress(account);
-    const load = async () => {
-      try {
-        const [key, win] = await Promise.all([
-          fetchPqKeyStatus({ rest: REST_URL, address }),
-          fetchEvmWindow({ rest: REST_URL, address }),
-        ]);
-        if (!cancelled) setStatus({ registered: Boolean(key.registered), live: Boolean(win.live) });
-      } catch {
-        if (!cancelled) setStatus("error");
-      }
-    };
-    load();
-    const t = setInterval(load, 30_000);
-    return () => {
-      cancelled = true;
-      clearInterval(t);
-    };
-  }, [account]);
+  const status = usePqStatus(account);
 
   if (!account || !status) return null;
   if (status === "error") return <span className="badge" title="Could not reach the QoreChain REST endpoint">PQ status unavailable</span>;

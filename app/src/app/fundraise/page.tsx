@@ -6,7 +6,7 @@ import TxNote from "@/components/TxNote";
 import { fundraiseAbi } from "@/lib/abis";
 import { publicClient } from "@/lib/clients";
 import { ADDRESSES, need } from "@/lib/config";
-import { qor, short, toWei, when } from "@/lib/format";
+import { qor, shortQor, toWei, when } from "@/lib/format";
 import { hasPqcSigner, signIntent } from "@/lib/pqcSigner";
 import { putJson } from "@/lib/storage";
 import { useTx } from "@/lib/tx";
@@ -91,7 +91,7 @@ export default function Fundraise() {
               <div className="panel" key={String(id)}>
                 <h3>Round {String(id)} · {STATES[st]}</h3>
                 <div className="progress"><span style={{ width: `${pct}%` }} /></div>
-                <p className="small muted">{qor(r.raised)} raised · soft cap {qor(r.softCap)} · hard cap {qor(r.hardCap)} · closes {when(r.deadline)} · creator {short(r.creator)} · approver {short(r.approver)}</p>
+                <p className="small muted">{qor(r.raised)} raised · soft cap {qor(r.softCap)} · hard cap {qor(r.hardCap)} · closes {when(r.deadline)} · creator {shortQor(r.creator)} · approver {shortQor(r.approver)}</p>
                 {st === 0 && now < r.deadline && (
                   <div className="row" style={{ alignItems: "end" }}>
                     <div className="field" style={{ margin: 0 }}><label htmlFor={`i${id}`}>Invest (QOR)</label><input id={`i${id}`} inputMode="decimal" value={amt[String(id)] ?? ""} onChange={(e) => setAmt({ ...amt, [String(id)]: e.target.value })} /></div>

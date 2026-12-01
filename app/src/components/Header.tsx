@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useWallet } from "@/lib/wallet";
-import { short } from "@/lib/format";
+import { shortQor } from "@/lib/format";
+import { toQorAddress } from "@/lib/qorAddress";
 import SealMark from "./SealMark";
 import WindowBadge from "./WindowBadge";
 
@@ -35,7 +36,7 @@ export default function Header() {
         {account ? (
           <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
             <WindowBadge />
-            <span className="small" title={account}>{short(account)}</span>
+            <span className="small" title={`${toQorAddress(account)}\n${account}`}>{shortQor(account)}</span>
           </span>
         ) : (
           <button className="btn small" onClick={connect} disabled={connecting}>

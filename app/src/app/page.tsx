@@ -182,7 +182,7 @@ export default function Home() {
           <Reveal>
             <div className="sec-head">
               <div>
-                <span className="kicker">Example lots</span>
+                <span className="kicker">Example lots (illustration)</span>
                 <h2 className="sec-title" style={{ maxWidth: 'none' }}>What a sealed sale looks like</h2>
               </div>
               <Link href="/auctions" className="btn ghost small">View all lots &rarr;</Link>
@@ -191,7 +191,7 @@ export default function Home() {
           <Reveal>
             <div className="lots">
               {lots.map((lot) => (
-                <Link key={lot.id} href={`/auctions/${lot.id}`} className="lot">
+                <div key={lot.id} className="lot">
                   <span className="lot-no">{lot.id}</span>
                   <span>
                     <span className="lot-title">{lot.name}</span>
@@ -199,7 +199,7 @@ export default function Home() {
                     <span className="small muted">Reserve {lot.reserve}</span>
                   </span>
                   <span className="lot-side"><span className="stage live">Sealed</span></span>
-                </Link>
+                </div>
               ))}
             </div>
           </Reveal>
