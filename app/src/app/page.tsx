@@ -231,14 +231,14 @@ await placeBid({
           </p>
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Live on QoreChain Diana Testnet[cite: 8]
+            Live on QoreChain Diana Testnet
           </div>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="border-t border-slate-900 py-10 text-center text-xs text-slate-500 bg-slate-950">
-        <p>Quilox runs on QoreChain Diana testnet. Nothing here has real economic value yet.[cite: 8]</p>
+        <p>Quilox runs on QoreChain Diana testnet. Nothing here has real economic value yet.</p>
       </footer>
     </main>
   );
