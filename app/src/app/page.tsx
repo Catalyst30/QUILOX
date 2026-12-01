@@ -44,7 +44,9 @@ export default function Home() {
         <div className="relative group perspective-1000">
           <div className="absolute -inset-1 bg-gradient-to-r from-rose-600 to-indigo-600 rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition duration-1000 group-hover:duration-200 animate-tilt" />
           <div className="relative p-8 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl shadow-2xl flex flex-col items-center transform transition-transform duration-500 hover:scale-[1.02] hover:rotate-1">
-            <SealMark className="w-32 h-32 text-rose-500 mb-6 drop-shadow-[0_10px_20px_rgba(244,63,94,0.3)] animate-float" />
+            <SealMark <div className="w-32 h-32 text-rose-500 mb-6 drop-shadow-[0_10px_20px_rgba(244,63,94,0.3)] animate-float flex items-center justify-center">
+  <SealMark />
+</div>
             <div className="w-full space-y-3">
               <div className="flex justify-between text-xs text-slate-400 border-b border-slate-800 pb-2">
                 <span>PQC Encryption</span>
