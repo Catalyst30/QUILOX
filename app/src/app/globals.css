@@ -185,3 +185,11 @@ footer.site-footer { border-top: 1px solid var(--line); background: #080b1d; col
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease-out, transform .7s ease-out; }
 .reveal.shown { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rise { animation: none; } .reveal { opacity: 1; transform: none; transition: none; } }
+
+/* Center every inner page (the home page keeps its own full-width layout) */
+main.wrap > *:not(.home) { max-width: 860px; margin-left: auto; margin-right: auto; }
+main.wrap > .layout { max-width: 1040px; }
+main.wrap > .page-title { text-align: center; }
+main.wrap > .page-title p { margin-left: auto; margin-right: auto; }
+main.wrap > h2 { text-align: center; }
+main.wrap > .lots, main.wrap > .panel, main.wrap > form { width: 100%; }
