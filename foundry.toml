@@ -1,0 +1,16 @@
+[profile.default]
+src = "contracts"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+# Paris avoids PUSH0; raise it only if your QoreChain EVM supports newer opcodes.
+evm_version = "paris"
+optimizer = true
+optimizer_runs = 200
+# Several structs/events here have many fields; via_ir avoids "stack too deep".
+via_ir = true
+
+[fmt]
+line_length = 120
