@@ -6,48 +6,57 @@ import WindowBadge from '@/components/WindowBadge';
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 selection:bg-rose-500 selection:text-white overflow-hidden">
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-rose-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
+    <main className="min-h-screen bg-slate-950 text-slate-100 selection:bg-rose-500 selection:text-white overflow-hidden relative">
+      {/* Background Glows & Grids */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[400px] bg-gradient-to-b from-rose-600/15 via-indigo-600/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
 
-      <section className="relative max-w-7xl mx-auto px-6 pt-20 pb-16 flex flex-col lg:flex-row items-center justify-between gap-12">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium mb-6 backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+      {/* Hero Section */}
+      <section className="relative max-w-7xl mx-auto px-6 pt-24 pb-20 flex flex-col lg:flex-row items-center justify-between gap-16">
+        <div className="max-w-2xl z-10">
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold uppercase tracking-wider mb-6 backdrop-blur-xl shadow-lg shadow-rose-950/50">
+            <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
             Secured by QoreChain Diana Testnet
           </div>
-          <h1 className="text-5xl lg:text-7xl font-bold tracking-tight mb-6 bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
-            Bid in private.<br />Settle in public.
+          
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 bg-gradient-to-br from-white via-slate-100 to-slate-400 bg-clip-text text-transparent leading-[1.1]">
+            Bid in private.<br />
+            <span className="bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-500 bg-clip-text text-transparent">
+              Settle in public.
+            </span>
           </h1>
-          <p className="text-lg text-slate-300 mb-8 leading-relaxed">
-            Quilox runs post-quantum encrypted sealed-bid auctions for high-value real-world assets. Your bids remain completely hidden until reveal phase, secured by ML-DSA-87 keys.
+          
+          <p className="text-lg sm:text-xl text-slate-300 mb-10 leading-relaxed font-normal">
+            Quilox orchestrates post-quantum encrypted sealed-bid auctions and secure fundraising vaults for high-value real-world assets. Your bids stay locked and confidential until the cryptographic reveal.
           </p>
-          <div className="flex flex-wrap gap-4">
+          
+          <div className="flex flex-wrap items-center gap-4">
             <Link 
               href="/create" 
-              className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 text-white font-medium shadow-lg shadow-rose-600/20 hover:from-rose-500 hover:to-rose-600 transition-all transform hover:-translate-y-0.5"
+              className="px-7 py-4 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 text-white font-semibold shadow-xl shadow-rose-600/25 hover:from-rose-500 hover:to-rose-600 hover:shadow-rose-600/40 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0"
             >
               List an Asset
             </Link>
             <Link 
               href="/fundraise" 
-              className="px-6 py-3.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 font-medium hover:bg-slate-800 hover:text-white transition-all transform hover:-translate-y-0.5 backdrop-blur-md"
+              className="px-7 py-4 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-200 font-semibold hover:bg-slate-800 hover:border-slate-700 hover:text-white transition-all duration-200 backdrop-blur-xl shadow-xl"
             >
               Raise Capital
             </Link>
           </div>
         </div>
 
-        <div className="relative group perspective-1000">
-          <div className="absolute -inset-1 bg-gradient-to-r from-rose-600 to-indigo-600 rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition duration-1000 group-hover:duration-200 animate-tilt" />
-          <div className="relative p-8 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl shadow-2xl flex flex-col items-center transform transition-transform duration-500 hover:scale-[1.02] hover:rotate-1">
-            <div className="w-32 h-32 text-rose-500 mb-6 drop-shadow-[0_10px_20px_rgba(244,63,94,0.3)] animate-float flex items-center justify-center">
+        {/* 3D Glassmorphism Showcase Card */}
+        <div className="relative w-full lg:w-auto flex justify-center z-10">
+          <div className="absolute -inset-1.5 bg-gradient-to-r from-rose-600 to-indigo-600 rounded-3xl blur-2xl opacity-40 animate-pulse" />
+          <div className="relative w-full max-w-md p-8 rounded-2xl bg-slate-900/90 border border-slate-800/80 backdrop-blur-2xl shadow-2xl flex flex-col items-center">
+            <div className="w-32 h-32 text-rose-500 mb-6 drop-shadow-[0_12px_24px_rgba(244,63,94,0.35)] animate-bounce duration-1000 flex items-center justify-center">
               <SealMark />
             </div>
-            <div className="w-full space-y-3">
-              <div className="flex justify-between text-xs text-slate-400 border-b border-slate-800 pb-2">
-                <span>PQC Encryption</span>
-                <span className="text-emerald-400 font-mono">ML-DSA-87 Active</span>
+            <div className="w-full space-y-4 pt-2">
+              <div className="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800/80 pb-3">
+                <span className="font-medium">Cryptography Standard</span>
+                <span className="text-emerald-400 font-mono bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">ML-DSA-87 Active</span>
               </div>
               <WindowBadge />
             </div>
@@ -55,58 +64,70 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-t border-slate-900 bg-slate-950/50 backdrop-blur-xl py-24 relative">
+      {/* Feature Showcase Grid Section */}
+      <section className="relative border-t border-slate-900 bg-slate-950/70 backdrop-blur-2xl py-28">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold mb-4">Explore Quilox Features</h2>
-            <p className="text-slate-400">Scroll through our decentralized, quantum-safe architecture built for high-stakes privacy and secure asset management.</p>
+          <div className="text-center max-w-3xl mx-auto mb-20">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-white">
+              Next-Gen PQC Architecture
+            </h2>
+            <p className="text-slate-400 text-lg">
+              Explore the core pillars powering Quilox's decentralized security and high-stakes privacy.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="group relative p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 hover:border-rose-500/50 transition-all duration-300 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 mb-6 group-hover:scale-110 transition-transform">
+            {/* Card 1 */}
+            <div className="group relative p-8 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-rose-500/50 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-rose-950/30">
+              <div className="absolute inset-0 bg-gradient-to-b from-rose-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+              <div className="w-14 h-14 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-2xl mb-6 group-hover:scale-110 transition-transform shadow-inner">
                 🔒
               </div>
               <h3 className="text-xl font-semibold mb-3 text-white">Sealed-Bid Auctions</h3>
               <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                Commit secret bids hash-locked on-chain. Funds stay secure in a vault until the designated reveal and settlement phase.
+                Commit hashed secret bids safely on-chain. Capital remains locked in secure vault architecture until the synchronized reveal phase.
               </p>
-              <Link href="/auctions" className="text-sm font-medium text-rose-400 hover:text-rose-300 inline-flex items-center gap-1">
-                Explore active lots →
+              <Link href="/auctions" className="text-sm font-semibold text-rose-400 hover:text-rose-300 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
+                Explore active lots &rarr;
               </Link>
             </div>
 
-            <div className="group relative p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 hover:border-indigo-500/50 transition-all duration-300 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-6 group-hover:scale-110 transition-transform">
+            {/* Card 2 */}
+            <div className="group relative p-8 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-indigo-500/50 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-indigo-950/30">
+              <div className="absolute inset-0 bg-gradient-to-b from-indigo-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+              <div className="w-14 h-14 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-2xl mb-6 group-hover:scale-110 transition-transform shadow-inner">
                 🏛️
               </div>
               <h3 className="text-xl font-semibold mb-3 text-white">Private Fundraising</h3>
               <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                Raise capital with milestone-based vault releases, soft/hard caps, and allowlist approvals signed via PQC guards.
+                Raise capital seamlessly with milestone-based fund releases, dynamic soft/hard caps, and strict PQC-signed allowlists.
               </p>
-              <Link href="/fundraise" className="text-sm font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1">
-                View vaults →
+              <Link href="/fundraise" className="text-sm font-semibold text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
+                View vaults &rarr;
               </Link>
             </div>
 
-            <div className="group relative p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 hover:border-emerald-500/50 transition-all duration-300 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+            {/* Card 3 */}
+            <div className="group relative p-8 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-emerald-500/50 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-emerald-950/30">
+              <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+              <div className="w-14 h-14 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-2xl mb-6 group-hover:scale-110 transition-transform shadow-inner">
                 🛡️
               </div>
               <h3 className="text-xl font-semibold mb-3 text-white">Encrypted Registry</h3>
               <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                Store and share sensitive real-world asset titles encrypted using ML-KEM-1024 keys. Only authorized parties can read them.
+                Store and share sensitive real-world asset paperwork encrypted securely via ML-KEM-1024. Only authorized counterparties gain access.
               </p>
-              <Link href="/data" className="text-sm font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1">
-                Check documents →
+              <Link href="/data" className="text-sm font-semibold text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
+                Check documents &rarr;
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-slate-900 py-8 text-center text-xs text-slate-500">
-        Quilox runs on QoreChain Diana testnet. Nothing here has real value yet.
+      {/* Footer */}
+      <footer className="border-t border-slate-900 py-10 text-center text-xs text-slate-500 bg-slate-950">
+        <p>Quilox runs on QoreChain Diana testnet. Nothing here has real economic value yet.</p>
       </footer>
     </main>
   );
