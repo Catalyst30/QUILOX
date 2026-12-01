@@ -14,6 +14,7 @@ const links = [
   { href: "/fundraise", label: "Raise" },
   { href: "/vault", label: "Vault & payouts" },
   { href: "/data", label: "Documents" },
+  { href: "/guide", label: "Guide" },
 ];
 
 export default function Header() {

@@ -117,6 +117,7 @@ export default function Home() {
               <Link href="/create" className="btn lg">List a lot</Link>
               <Link href="/fundraise" className="btn ghost lg">Raise capital</Link>
               <Link href="/vault" className="btn ghost lg">Vault &amp; payouts</Link>
+              <Link href="/guide" className="btn ghost lg">Watch the guide</Link>
             </div>
             <div style={{ marginTop: 24 }}><WindowBadge /></div>
           </div>

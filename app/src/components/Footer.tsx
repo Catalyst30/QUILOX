@@ -24,6 +24,7 @@ export default function Footer() {
           <h4>Account</h4>
           <Link href="/vault">Vault &amp; payouts</Link>
           <Link href="/data">Documents</Link>
+          <Link href="/guide">How to use Quilox</Link>
         </div>
         <div>
           <h4>Network</h4>
