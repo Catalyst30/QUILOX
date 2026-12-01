@@ -1,4 +1,4 @@
-'lib/client'
+'use client'
 import Link from 'next/link';
 import Countdown from '@/components/Countdown';
 import SealMark from '@/components/SealMark';
