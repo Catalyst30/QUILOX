@@ -15,9 +15,10 @@ export default function WindowBanner() {
     <div className="note" role="status">
       {!status.registered ? (
         <>
-          <strong>One-time setup needed.</strong> This account has no post-quantum key yet. In QoreX, send a small
-          transfer from this account to register one, then open an EVM access window.
-        </>
+          <strong>One-time setup needed.</strong> This account has no post-quantum key yet. In QoreX, open your
+          account and choose <em>Use Ethereum account</em> (coin 60). Send some QOR to the address it shows, then send a
+          transaction from it. That activates your ML-DSA-87 key. After that, open an EVM access window.
+          </>
       ) : (
         <>
           <strong>Open your window in QoreX.</strong> QoreChain only admits transactions while an EVM access window is

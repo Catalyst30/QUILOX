@@ -116,7 +116,13 @@ export default function AuctionPage() {
             {stage === 1 && <Countdown to={a.revealEnd} prefix="Reveal ends in " />}
           </p>
 
-          {stage === 0 && !isSeller && (
+          {stage === 0 && (isSeller || isAgent) && (
+            <div className="note" role="status">
+              {isSeller ? "You are the seller of this lot, so you can't bid on it." : "You are the escrow agent for this lot, so you can't bid on it."} Connect a different account to bid.
+            </div>
+          )}
+
+          {stage === 0 && !isSeller && !isAgent && (
             <>
               <div className="field">
                 <label htmlFor="amt">Your bid (QOR)</label>

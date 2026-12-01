@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import SealMark from '@/components/SealMark';
 import WindowBadge from '@/components/WindowBadge';
+import { ADDRESSES } from '@/lib/config';
+import { qor, shortQor } from '@/lib/format';
+import { loadRecentLots, STAGES, type AuctionData, type LotMeta } from '@/lib/listings';
 
 function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -58,12 +61,41 @@ function SealedBidDemo() {
   );
 }
 
-const lots = [
-  { id: '0001', name: 'Genesis Vault #001', reserve: '50 QOR' },
-  { id: '0002', name: 'Quantum Key Lot #002', reserve: '100 QOR' },
-  { id: '0003', name: 'RWA Art Masterpiece', reserve: '250 QOR' },
-  { id: '0004', name: 'Classic Chronograph #07', reserve: '500 QOR' },
-];
+type RealLot = { id: bigint; auction: AuctionData; stage: number };
+
+function RecentLots() {
+  const [lots, setLots] = useState<RealLot[]>();
+  const [meta, setMeta] = useState<Map<string, LotMeta>>(new Map());
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!ADDRESSES.auction) return;
+    loadRecentLots(4)
+      .then((r) => {
+        setLots(r.lots as RealLot[]);
+        setMeta(r.meta);
+      })
+      .catch(() => setFailed(true));
+  }, []);
+
+  if (failed) return <p className="muted">Could not load lots right now.</p>;
+  if (!lots) return <p className="muted">Loading lots…</p>;
+  if (lots.length === 0) return <p className="muted">No lots yet. <Link href="/create">List the first one</Link>.</p>;
+  return (
+    <div className="lots">
+      {lots.map((l) => (
+        <Link key={String(l.id)} href={`/auctions/${l.id}`} className="lot">
+          <span className="lot-no">{String(l.id)}</span>
+          <span>
+            <span className="lot-title">{meta.get(String(l.id))?.title ?? `Lot ${l.id}`}</span>
+            <br />
+            <span className="small muted">Reserve {qor(l.auction.reservePrice)} · seller {shortQor(l.auction.seller)}</span>
+          </span>
+          <span className="lot-side"><span className="stage live">{STAGES[l.stage] ?? 'Unknown'}</span></span>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -182,26 +214,14 @@ export default function Home() {
           <Reveal>
             <div className="sec-head">
               <div>
-                <span className="kicker">Example lots (illustration)</span>
-                <h2 className="sec-title" style={{ maxWidth: 'none' }}>What a sealed sale looks like</h2>
+                <span className="kicker">Latest lots</span>
+                <h2 className="sec-title" style={{ maxWidth: 'none' }}>Open for sealed bids</h2>
               </div>
               <Link href="/auctions" className="btn ghost small">View all lots &rarr;</Link>
             </div>
           </Reveal>
           <Reveal>
-            <div className="lots">
-              {lots.map((lot) => (
-                <div key={lot.id} className="lot">
-                  <span className="lot-no">{lot.id}</span>
-                  <span>
-                    <span className="lot-title">{lot.name}</span>
-                    <br />
-                    <span className="small muted">Reserve {lot.reserve}</span>
-                  </span>
-                  <span className="lot-side"><span className="stage live">Sealed</span></span>
-                </div>
-              ))}
-            </div>
+            <RecentLots />
           </Reveal>
         </div>
       </section>
