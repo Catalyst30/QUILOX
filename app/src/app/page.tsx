@@ -77,6 +77,7 @@ function RecentLots() {
       .catch(() => setFailed(true));
   }, []);
 
+  if (!ADDRESSES.auction) return <p className="muted">Contracts aren't connected yet.</p>;
   if (failed) return <p className="muted">Could not load lots right now.</p>;
   if (!lots) return <p className="muted">Loading lots…</p>;
   if (lots.length === 0) return <p className="muted">No lots yet. <Link href="/create">List the first one</Link>.</p>;
