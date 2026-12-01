@@ -8,7 +8,7 @@ import SealMark from "./SealMark";
 import WindowBadge from "./WindowBadge";
 
 const links = [
-  { href: "/", label: "Lots" },
+  { href: "/", label: "Home" },
   { href: "/create", label: "Sell a lot" },
   { href: "/fundraise", label: "Raise" },
   { href: "/vault", label: "Vault & payouts" },
@@ -22,7 +22,7 @@ export default function Header() {
     <header className="site-header">
       <div className="wrap">
         <Link href="/" className="brand">
-          <SealMark size={30} />
+          <SealMark size={28} />
           Quilox
         </Link>
         <nav className="nav" aria-label="Main">
