@@ -233,3 +233,8 @@ main.wrap > .lots, main.wrap > .panel, main.wrap > form { width: 100%; }
 .live-facts dd { margin: 0; text-align: right; }
 .live-time { font-weight: 700; color: var(--wax); font-variant-numeric: tabular-nums; }
 .live-cta { margin-top: auto; width: 100%; }
+
+.live-flag.closed { border-color: var(--muted); color: var(--muted); }
+.live-flag.closed.sold { border-color: var(--ok); color: var(--ok); }
+.live-flag.closed.cancelled { border-color: var(--line); color: var(--muted); }
+.closed-card { opacity: .92; }

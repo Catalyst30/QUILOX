@@ -117,7 +117,7 @@ export default function LivePage() {
       )}
 
       <p className="muted small" style={{ marginTop: 32 }}>
-        Looking for finished or cancelled sales? See <Link href="/auctions">all lots</Link>.
+        Looking for finished or cancelled sales? See <Link href="/closed">closed lots</Link> or <Link href="/auctions">all lots</Link>.
       </p>
     </div>
   );
