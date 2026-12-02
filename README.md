@@ -8,6 +8,7 @@
 - **Guide (setup checklist and walkthrough):** https://quilox-two.vercel.app/guide
 - **Network:** QoreChain Diana testnet (EVM chain ID 9800)
 - **Wallet:** QoreX. Quilox accepts only QoreX and ignores every other wallet in the browser.
+- **AI usage:** see [AI_USAGE.md](AI_USAGE.md)
 
 <!-- Demo video: paste the link here -->
 
