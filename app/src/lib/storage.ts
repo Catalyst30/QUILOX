@@ -23,7 +23,9 @@ export async function putJson(value: unknown): Promise<string> {
   const bytes = new TextEncoder().encode(text);
   const remote = await putBytes(bytes, "application/json");
   if (remote) return remote;
-  return `data:application/json;base64,${btoa(String.fromCharCode(...bytes))}`;
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:application/json;base64,${btoa(bin)}`;
 }
 
 export function gatewayUrl(uri: string): string {

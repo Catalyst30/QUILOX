@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { keccak256, parseAbi, toHex, type Address } from "viem";
 import TxNote from "@/components/TxNote";
 import { auctionAbi } from "@/lib/abis";
@@ -9,6 +9,7 @@ import { ADDRESSES, need } from "@/lib/config";
 import { publicClient } from "@/lib/clients";
 import { toWei } from "@/lib/format";
 import { putJson } from "@/lib/storage";
+import { imageToUri } from "@/lib/image";
 import { useTx } from "@/lib/tx";
 import { useWallet } from "@/lib/wallet";
 import { parseAccount } from "@/lib/qorAddress";
@@ -24,15 +25,32 @@ export default function CreateLot() {
     title: "", category: "Painting", description: "", reserve: "", bidHours: "72", revealHours: "24",
     agent: "", deliveryDays: "14", penalty: "5", nft: "", tokenId: "",
   });
+  const [customCategory, setCustomCategory] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!photo) { setPreview(null); return; }
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!account) return;
+    setFormError(null);
+    const category = f.category === "Other" ? customCategory.trim() : f.category;
+    if (!category) { setFormError("Please type the category of your item."); return; }
     const contract = need(ADDRESSES.auction, "Auction");
-    const metadataURI = await putJson({ title: f.title, category: f.category, description: f.description });
-    const assetHash = keccak256(toHex(JSON.stringify({ title: f.title, category: f.category, description: f.description })));
+    let image: string | undefined;
+    if (photo) {
+      try { image = await imageToUri(photo); } catch (err) { setFormError(err instanceof Error ? err.message : "Could not process the photo."); return; }
+    }
+    const metadataURI = await putJson({ title: f.title, category, description: f.description, ...(image ? { image } : {}) });
+    const assetHash = keccak256(toHex(JSON.stringify({ title: f.title, category, description: f.description })));
     const now = BigInt((await publicClient.getBlock()).timestamp);
     const bidEnd = now + BigInt(Math.round(Number(f.bidHours) * 3600));
     const revealEnd = bidEnd + BigInt(Math.round(Number(f.revealHours) * 3600));
@@ -77,6 +95,13 @@ export default function CreateLot() {
           </div>
           <div className="field"><label htmlFor="r">Reserve price (QOR)</label><input id="r" required inputMode="decimal" value={f.reserve} onChange={set("reserve")} /></div>
         </div>
+        {f.category === "Other" && (
+          <div className="field"><label htmlFor="cc">Your category</label><input id="cc" required value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} placeholder="Vintage guitar, rare coin, sneakers…" maxLength={40} /><p className="hint">Type what kind of item you are selling. Buyers will see this on the lot.</p></div>
+        )}
+        <div className="field"><label htmlFor="ph">Photo (optional)</label><input id="ph" type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+          <p className="hint">The photo is public and is shrunk automatically so the listing stays small.</p>
+          {preview && (<div style={{ marginTop: 10 }}><img src={preview} alt="Preview of your item" style={{ maxWidth: "100%", maxHeight: 260, border: "1px solid var(--line)" }} /><br /><button type="button" className="btn ghost small" style={{ marginTop: 8 }} onClick={() => setPhoto(null)}>Remove photo</button></div>)}
+        </div>
         <div className="field"><label htmlFor="d">Description</label><textarea id="d" value={f.description} onChange={set("description")} /><p className="hint">This is public. Put provenance, appraisals and condition reports in Documents, where they are encrypted.</p></div>
         <div className="row">
           <div className="field"><label htmlFor="bh">Bidding window (hours)</label><input id="bh" inputMode="decimal" value={f.bidHours} onChange={set("bidHours")} /></div>
@@ -92,6 +117,7 @@ export default function CreateLot() {
           <div className="field"><label htmlFor="ti">Token id</label><input id="ti" inputMode="numeric" value={f.tokenId} onChange={set("tokenId")} /></div>
         </div>
         <button className="btn" disabled={busy || !account}>{account ? "List lot" : "Connect a wallet to list"}</button>
+        {formError && <div className="note" role="alert">{formError}</div>}
         <TxNote state={state} />
       </form>
     </>

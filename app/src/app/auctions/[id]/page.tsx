@@ -86,6 +86,7 @@ export default function AuctionPage() {
       <div>
         <p className="muted small">Lot {String(id)} · {meta?.category ?? "Real-world asset"}</p>
         <h1 style={{ fontSize: "clamp(2rem,5vw,3.2rem)" }}>{meta?.title ?? `Lot ${id}`}</h1>
+        {meta?.image && <img src={meta.image} alt={meta.title ?? `Lot ${id}`} style={{ width: "100%", maxHeight: 420, objectFit: "cover", border: "1px solid var(--line)", margin: "0 0 16px" }} />}
         {meta?.description && <p>{meta.description}</p>}
         <dl className="facts">
           <dt>Seller</dt><dd title={a.seller}>{shortQor(a.seller)}{isSeller && " (you)"}</dd>

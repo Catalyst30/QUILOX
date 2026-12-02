@@ -38,7 +38,7 @@ export default function AuctionsPage() {
         <div className="lots">
           {lots.map((l) => (
             <Link key={String(l.id)} href={`/auctions/${l.id}`} className="lot">
-              <span className="lot-no">{String(l.id)}</span>
+              <span className="lot-no">{meta.get(String(l.id))?.image ? <img src={meta.get(String(l.id))!.image} alt="" style={{ width: 56, height: 56, objectFit: "cover", display: "block" }} /> : String(l.id)}</span>
               <span>
                 <span className="lot-title">{meta.get(String(l.id))?.title ?? `Lot ${l.id}`}</span>
                 <br />
