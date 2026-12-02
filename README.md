@@ -64,7 +64,7 @@ The web app (`app/`) is Next.js 14 and viem. Sealing, hashing and key handling a
 
 Deploy block: `11106028`. Explorer: https://explore.qore.network
 
-## What has been verified
+
 
 
 ## Post-quantum protection (Post-Quantum dApp track)
@@ -88,8 +88,8 @@ Inheritance: `Vault is PqcGuard`. `SealedAuction` and `FundraisingVault` are `Pa
 |---|---|
 | Foundry tests | 36 passing (`forge test`). They use a mock for the precompiles. |
 | `pqcVerify` | Called through `PqcLib` in `PqcGuard`. Exercised on testnet by a milestone approval signed with the approver's ML-DSA-87 key. |
-| Scoped EVM window | In progress. |
-| Two-stage QCAI audit | In progress. |
+| Scoped EVM window | Not yet done |
+| Two-stage QCAI audit | Stage 1 done: 78/100, Medium, 5 findings. Stage 2 not yet run. |
 
 ## Credits
 
@@ -97,6 +97,8 @@ UI inspired by Arcrypt. No Arcrypt code, logo or media is used.
 
 
 | Check | Status |
+## What has been verified
+
 |---|---|
 | 36 contract tests (auctions, fundraising, vault, registry). They use a mock for the post-quantum precompiles, and the on-chain checks below exercise the real ones. | Done |
 | Contracts deployed to the testnet | Done |
