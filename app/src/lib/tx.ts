@@ -38,6 +38,7 @@ export function useTx() {
         setState({ status: "done", hash, message: req.done ?? "Confirmed." });
         return hash;
       } catch (e) {
+        console.error("Quilox transaction error:", e);
         setState({ status: "error", message: friendlyError(e) });
         return undefined;
       }

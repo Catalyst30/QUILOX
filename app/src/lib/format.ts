@@ -47,6 +47,7 @@ export function friendlyError(e: unknown): string {
     return "A value was rejected. For a round: the approver must be a different account from you, soft cap must not exceed hard cap, approval wait must be 1 to 30 days, and the split must add up to 100. For a lot: check the reserve and the window lengths.";
   if (msg.includes("WrongPhase")) return "That action isn't available at this stage.";
   if (msg.includes("NotAllowed")) return "This account isn't allowed to do that.";
-  const short = msg.split("\n")[0];
+  const d = (e as { details?: string; shortMessage?: string } | undefined) ?? {};
+  const short = (d.details && !msg.includes(d.details) ? `${d.shortMessage ?? msg.split("\n")[0]}: ${d.details}` : msg.split("\n")[0]);
   return short.length > 220 ? short.slice(0, 220) + "…" : short;
 }
