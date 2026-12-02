@@ -38,28 +38,43 @@ export async function loadAuction(id: bigint) {
   return { auction: auction as unknown as AuctionData, stage: Number(stage) };
 }
 
+const LOG_CHUNK = 9000n; // the RPC rejects eth_getLogs ranges above 10,000 blocks
+
 export async function loadMetaFor(ids: bigint[]): Promise<Map<string, LotMeta>> {
   const address = ADDRESSES.auction;
   const out = new Map<string, LotMeta>();
   if (!address || ids.length === 0) return out;
-  const logs = await publicClient.getContractEvents({
-    address,
-    abi: auctionAbi,
-    eventName: "AuctionCreated",
-    fromBlock: DEPLOY_BLOCK,
-  });
   const wanted = new Set(ids.map(String));
-  await Promise.all(
-    logs.map(async (l) => {
-      const args = l.args as { id?: bigint; metadataURI?: string };
-      if (args.id === undefined || !args.metadataURI || !wanted.has(String(args.id))) return;
-      try {
-        out.set(String(args.id), await getJson<LotMeta>(args.metadataURI));
-      } catch {
-        /* metadata is best-effort; the lot still renders from chain data */
-      }
-    }),
-  );
+  try {
+    const latest = await publicClient.getBlockNumber();
+    let to = latest;
+    // Walk backwards in chunks so recent lots are found first, and stop once all are found.
+    while (to >= DEPLOY_BLOCK && out.size < wanted.size) {
+      const from = to - LOG_CHUNK + 1n > DEPLOY_BLOCK ? to - LOG_CHUNK + 1n : DEPLOY_BLOCK;
+      const logs = await publicClient.getContractEvents({
+        address,
+        abi: auctionAbi,
+        eventName: "AuctionCreated",
+        fromBlock: from,
+        toBlock: to,
+      });
+      await Promise.all(
+        logs.map(async (l) => {
+          const args = l.args as { id?: bigint; metadataURI?: string };
+          if (args.id === undefined || !args.metadataURI || !wanted.has(String(args.id))) return;
+          try {
+            out.set(String(args.id), await getJson<LotMeta>(args.metadataURI));
+          } catch {
+            /* metadata is best-effort; the lot still renders from chain data */
+          }
+        }),
+      );
+      if (from === DEPLOY_BLOCK) break;
+      to = from - 1n;
+    }
+  } catch {
+    /* log lookup is best-effort; lots still render from chain data without titles */
+  }
   return out;
 }
 
