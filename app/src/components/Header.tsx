@@ -10,6 +10,7 @@ import WindowBadge from "./WindowBadge";
 
 const links = [
   { href: "/", label: "Home" },
+  { href: "/live", label: "Live auctions" },
   { href: "/create", label: "Sell a lot" },
   { href: "/fundraise", label: "Raise" },
   { href: "/vault", label: "Vault & payouts" },

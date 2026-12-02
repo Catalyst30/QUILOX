@@ -138,7 +138,8 @@ export default function Home() {
               Quilox is a private auction house for paintings, classic cars, watches and jewelry. Bids are committed in secret and opened together, deposits sit in a vault that needs your post-quantum key, and supporting documents are encrypted to the people you choose.
             </p>
             <div className="cta rise" style={{ animationDelay: '240ms' }}>
-              <Link href="/create" className="btn lg">List a lot</Link>
+              <Link href="/live" className="btn wax lg">Live auctions</Link>
+              <Link href="/create" className="btn ghost lg">List a lot</Link>
               <Link href="/fundraise" className="btn ghost lg">Raise capital</Link>
               <Link href="/vault" className="btn ghost lg">Vault &amp; payouts</Link>
               <Link href="/guide" className="btn ghost lg">Watch the guide</Link>
@@ -262,7 +263,7 @@ export default function Home() {
                 <span className="kicker">Latest lots</span>
                 <h2 className="sec-title" style={{ maxWidth: 'none' }}>Open for sealed bids</h2>
               </div>
-              <Link href="/auctions" className="btn ghost small">View all lots &rarr;</Link>
+              <span style={{ display: "flex", gap: 8 }}><Link href="/live" className="btn wax small">Join live auctions</Link><Link href="/auctions" className="btn ghost small">View all lots &rarr;</Link></span>
             </div>
           </Reveal>
           <Reveal>
