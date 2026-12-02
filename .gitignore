@@ -6,3 +6,4 @@ broadcast
 #lib
 .env
 .env.local
+*.zip
