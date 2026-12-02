@@ -50,6 +50,7 @@ export default function GuidePage() {
           Your browser can't play this video. <a href="/quilox-walkthrough.mp4">Download it</a>.
         </video>
       </div>
+      <p className="muted small" style={{ marginTop: 8 }}>An animated illustration of the steps. Menu names in QoreX may differ slightly.</p>
 
       <h2 style={{ marginTop: 48 }}>Your setup checklist</h2>
       <p className="muted small">This updates by itself every 30 seconds for the account you connect.</p>

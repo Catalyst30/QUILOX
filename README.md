@@ -1,108 +1,110 @@
 # Quilox
 
-Quantum-safe sealed-bid auctions, private fundraising and encrypted document sharing for real-world
-assets (paintings, classic cars, jewelry, watches and their NFT certificates), built on **QoreChain**.
-The product plan is in `docs/RWA_Sealed_Marketplace_Plan.docx`.
+**Sealed-bid auctions, private fundraising and encrypted documents for real-world assets, protected by post-quantum cryptography on QoreChain.**
 
-> **Status: testnet MVP, unaudited, and not yet compiled or run.** The code was written without a
-> Solidity compiler or network access. Run the checklist below before deploying anything.
+[![CI](https://github.com/Catalyst30/QUILOX/actions/workflows/ci.yml/badge.svg)](https://github.com/Catalyst30/QUILOX/actions/workflows/ci.yml)
 
-## Where it runs (from the QoreChain SDK docs)
+- **Live app:** https://quilox-two.vercel.app
+- **Guide (setup checklist and walkthrough):** https://quilox-two.vercel.app/guide
+- **Network:** QoreChain Diana testnet (EVM chain ID 9800)
 
-- **Testnet only for now.** The docs state that no EVM precompile is active on mainnet (`qorechain-vladi`,
-  EVM chain id 9801), and that the testnet (`qorechain-diana`, EVM chain id 9800) has PQC verify and PQC key
-  status active. Quilox depends on both, so deploy it to the testnet and move to mainnet only once the
-  precompiles are live there.
-- **EVM transactions need an authorization window.** An account with a registered ML-DSA-87 key opens a
-  bounded window from the Native lane (`openEvmWindowMsg` in `@qorechain/sdk`). Outside a live window the
-  chain refuses its EVM transactions. The header badge shows key and window status using
-  `@qorechain/qoresign/network` (`fetchPqKeyStatus`, `fetchEvmWindow`).
-- **Mainnet EVM endpoints** if you ever switch: REST `https://api.qore.host`, EVM `https://evm.qore.host`.
+<!-- Demo video: paste the link here -->
 
-## What is in here
+## The problem
 
-| Path | What it is |
+| Problem | What Quilox does about it |
 |---|---|
-| `contracts/Vault.sol` | Time-locked personal vault. Only the owner can withdraw, after unlock, with a proven ML-DSA-87 key; optional per-withdrawal ML-DSA-87 proof. |
-| `contracts/SealedAuction.sol` | First-price sealed-bid auctions: commit, reveal, settle, refunds, no-reveal penalty, optional NFT custody, optional delivery escrow with an agent. |
-| `contracts/FundraisingVault.sol` | Rounds with soft/hard cap, allowlist, milestone releases that need an ML-DSA-87-signed approver approval, halt and pro-rata refunds. |
-| `contracts/EncryptedRegistry.sol` | Index of encrypted documents and published ML-KEM-1024 keys. Chain sees hashes only. |
-| `contracts/base/` | `PqcGuard` (key checks, proofs, nonces, guardian circuit breaker), `PayoutLedger` (pull payments). |
-| `contracts/libraries/PqcLib.sol` | Fail-closed wrappers for the QoreChain precompiles. |
-| `test/`, `script/` | Foundry tests (mock precompiles) and a deploy script. |
-| `app/` | Next.js + TypeScript frontend: lots, bidding, reveal, sell, raise, vault, documents. |
+| On a public chain every bid is readable the moment it lands, so bots and rivals snipe and front-run it. | Bids are committed as hashes with collateral and opened together in a reveal window. |
+| Signatures that guard funds today could be forged by a future quantum computer. | Withdrawals, payouts and milestone approvals can require an ML-DSA-87 signature from a registered, possession-proven key. |
+| Winners walk away, and sellers take payment without delivering. | Bidders who never reveal forfeit a penalty to the seller. An optional escrow agent holds payment until the buyer confirms delivery or the window passes. |
+| Provenance papers, appraisals and condition reports leak. | Files are sealed in the browser with ML-KEM-1024 to chosen addresses. The chain stores only a hash. |
+| Fundraisers can take the money and run. | Milestone releases need a post-quantum-signed approval from an independent approver, and investors can recover the unreleased balance if a round is halted. |
 
-## QoreChain features used
+## What is in it
 
-| Feature | Where |
+| Contract | Purpose |
 |---|---|
-| `pqcKeyStatus` precompile `0x…0A02` (registered ML-DSA-87 key, possession proven) | `PqcLib.provenKey`, used by every value-moving function via `onlyProvenKey` |
-| `pqcVerify` precompile `0x…0A01`, ML-DSA-87 | `PqcLib.verify`, used by `withdrawWithProof`, `approveRelease` |
-| Registered key only (never a caller-supplied key) | `PqcGuard._checkProof` |
-| Scoped EVM authorization windows | Chain-enforced. Users open a window before sending transactions (see below) |
-| ML-KEM-1024 | `app/src/lib/seal.ts` (client-side sealing of bids and documents) |
-| Message signing v1: `pq.signature = ML-DSA-87.Sign(sk, "qorechain-msg-v1|<chain id>|" + data)` | `QuiloxMessage`, `intentMessage()`, `createSignArbitrarySigner` in `pqcSigner.ts` (prefix confirmed against the spec) |
-| `@qorechain/qoresign/network` (`fetchPqKeyStatus`, `fetchEvmWindow`) | `WindowBadge` in the header |
-| Testnet `qorechain-diana`, EVM chain id 9800 | `app/src/lib/config.ts` |
+| `SealedAuction` | Commit-reveal auctions for one-of-one assets, with reserve price, no-reveal penalty, delivery escrow and optional NFT certificate. |
+| `FundraisingVault` | Capped rounds with soft and hard caps, optional allowlist, milestone releases and an independent approver. |
+| `Vault` | Time-locked deposits with a guardian pause that is time-boxed and cannot be abused to hold funds forever. |
+| `EncryptedRegistry` | Public ML-KEM-1024 keys and hashes of sealed documents. |
 
-Precompile ABI used: `pqcVerify(bytes pubkey, bytes signature, bytes message) -> bool` (selector
-`0xf52bde0a`) and `pqcKeyStatus(address) -> (bool registered, uint8 algorithmId, bytes pubkey, bool possessionProven)`
-(selector `0x850dfe51`). The selectors were checked against the signatures with keccak256.
+The web app (`app/`) is Next.js 14 and viem. Sealing, hashing and key handling all happen in the browser.
 
-## Run it
+## Deployed on QoreChain Diana testnet
+
+| Contract | Address |
+|---|---|
+| Vault | `0x4EC821B9b3DD76362E7DCF748dE5bA13c91B03d2` |
+| SealedAuction | `0xba617EdD381CeBBaBa16832699259D172D5B4481` |
+| FundraisingVault | `0x983418d134763BF68d62e847450833d6a7044a91` |
+| EncryptedRegistry | `0xa0082D669010fE25DE4F2fB512436AD816B1Db4E` |
+
+Deploy block: `11106028`. Explorer: https://explore.qore.network
+
+## What has been verified, and what has not
+
+| Check | Status |
+|---|---|
+| 36 contract tests (auctions, fundraising, vault, registry) | Passing. They use a mock for the post-quantum precompiles. |
+| Contracts deployed to the testnet | Done |
+| Real `pqcKeyStatus` precompile on a live chain: listing a lot calls `createAuction`, which is gated by `onlyProvenKey` | Done. Lots were listed on the testnet. |
+| Sealed bid, reveal, settle and withdraw on the testnet | Pending a recorded end-to-end run. Covered by the tests. |
+| Milestone approval signed with the approver's ML-DSA-87 key, from the UI | Pending. Needs a wallet that exposes QoreChain message signing (see limitations). Covered by the tests. |
+
+## Try it
+
+**Without a wallet (30 seconds):** open the app, browse `/auctions` to see real lots read from the chain, and read `/guide`.
+
+**With a wallet:** QoreChain only admits an EVM transaction from an account that has a registered ML-DSA-87 key and a live EVM access window. The app shows a banner and a live checklist that tell you which step is missing.
+
+1. In QoreX, open your account and choose **Use Ethereum account (coin 60)**. This gives an account whose `qor1…` and `0x…` addresses are the same identity.
+2. Fund it with test QOR.
+3. Send one small transfer from it. This registers the ML-DSA-87 key.
+4. Open an EVM access window for it in QoreX.
+5. Connect on the site. The header badge turns green within about 30 seconds.
+
+A seller and an escrow agent cannot bid on their own lot, and a round's approver must be a different account from its creator, so a full test uses three accounts.
+
+## Run it locally
 
 ```bash
 # contracts
 curl -L https://foundry.paradigm.xyz | bash && foundryup
-forge install foundry-rs/forge-std --no-commit
+forge install foundry-rs/forge-std
 forge build
 forge test -vv
 
-# deploy to Diana testnet (deployer needs a registered ML-DSA-87 key and an open, unscoped EVM window)
+# deploy (deployer needs a registered ML-DSA-87 key and an open EVM window)
 export GUARDIAN=0xYourGuardianAddress
 forge script script/Deploy.s.sol --rpc-url https://evm-testnet.qore.host --private-key $DEPLOYER_KEY --broadcast
 
 # app
-cd app && cp .env.example .env.local   # paste the four deployed addresses and the deploy block
+cd app && cp .env.example .env.local   # paste the four addresses and the deploy block
 npm install && npm run dev
 ```
 
-QoreChain admits an EVM transaction only from an account with a registered ML-DSA-87 key and an open
-authorization window. `create-qorechain-dapp` (foundry template) ships a `scripts/window.ts` helper with
-`register`, `open` and `status` commands; use it, or QoreX, before sending transactions from the app.
+## Design decisions
 
-## Verify before you trust it (checklist)
+- **Collateral is public, the bid is not.** The deposit is visible on-chain and the exact amount is hidden until reveal. The deposit must cover the bid.
+- **Pull payments.** Money moves through withdrawable balances, never by pushing to arbitrary addresses.
+- **The guardian can pause, not seize.** Pauses are time-boxed with a cooldown.
+- **Independent approver.** A round's creator can never approve their own payouts.
+- **Key-gated by default.** Creating, bidding, investing and withdrawing all require a registered, possession-proven ML-DSA-87 key.
 
-1. **Compile and test**: `forge build && forge test`. Tests use a mock precompile, not real ML-DSA.
-2. **Verify the precompile ABI** on your target network with a raw `eth_call` (a registered account for
-   `pqcKeyStatus`, a real signature for `pqcVerify`). The precompile reverts on an unknown selector or
-   non-canonical ABI input, so any mismatch fails closed.
-3. **Signing prefix: confirmed.** `MESSAGE_PREFIX` defaults to `qorechain-msg-v1|qorechain-diana|`, which matches
-   the QoreSign "Message signing v1" spec. Change it only for another network.
-4. **Wire the wallet signer.** `createSignArbitrarySigner(provider, "qorechain-diana", qorAddress)` in
-   `app/src/lib/pqcSigner.ts` follows the spec's `signArbitrary` result (`pq.signature`, base64). Register it with
-   `setPqcSigner(...)` once you know how QoreX exposes `signArbitrary` in the browser. Until then the app uses the
-   standard key-gated actions and hides the "with proof" buttons.
-5. **Sealing: switch to QoreSeal.** `app/src/lib/seal.ts` currently uses `@noble/post-quantum` (FIPS 203) and the
-   `EncryptedRegistry` contract to publish encryption keys. QoreChain ships `@qorechain/qoreseal` (ML-KEM-1024 +
-   X25519 hybrid envelopes bound to chain and purpose, recipient cards signed with ML-DSA-87) and a native KEM key
-   registry (`MsgRegisterKEMKey`, REST `/qorechain/pqc/v1/kem/{address}`). Moving to those is the intended end state:
-   replace `seal.ts`, drop `publishKemKey`/`kemKeyOf` from the registry contract, and read recipient keys from chain.
-6. **Gas**: ML-DSA-87 signatures are 4627 bytes. Measure `withdrawWithProof` and `approveRelease` on testnet.
-7. **Audit** (QCAI, then an external review) before any real value.
+## Known limitations
 
-## Design decisions worth knowing
+- **Testnet only and unaudited.** Nothing here has real economic value.
+- **Post-quantum approval from the UI depends on the wallet.** The proof-gated buttons need the wallet to sign a message with the ML-DSA-87 key. The app wires this up automatically when the wallet exposes a Keplr-style `signArbitrary`. Where it does not, the buttons stay disabled with an explanation. The contract side is covered by the tests.
+- **Onboarding takes several steps.** Every account needs its own key and window. The guide page and banner exist to make this clear.
+- **Document storage.** Without a storage endpoint, sealed files are downloaded for you to host yourself.
 
-- **Auction collateral is public.** The commitment hides the bid, not the deposit. Bidders can lock a round
-  number above their bid. Unused collateral is refunded.
-- **Bid backups are sealed to the bidder only**, not the seller or auctioneer, so nobody can read bids early.
-- **Auction funds live in the auction contract**, not the general `Vault`, so settlement and refunds are
-  atomic. `Vault` is a personal savings and escrow-style vault.
-- **Guardian pause is time-boxed** (7 days, 3 day cooldown) so a compromised guardian cannot freeze funds forever.
-- **Physical delivery**: with an escrow agent, the winning payment is held until the buyer confirms,
-  the window lapses, or the agent rules on a dispute. Without one, the seller is paid at settlement.
-- **Sybil bidding and shill bids** cannot be prevented on-chain. KYC allowlists exist for fundraising rounds
-  only so far; add them to auctions if your lots need them.
-- **Lost ML-DSA key means locked funds.** There is no recovery backdoor. Add key rotation or social recovery
-  before production.
-# QUILOX
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `contracts/` | Solidity contracts and the shared post-quantum guard |
+| `test/` | Foundry tests |
+| `script/` | Deployment script |
+| `app/` | Next.js web app |
+| `docs/` | Product plan |

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Address } from "viem";
 import { chain, CHAIN_ID, RPC_URL, EXPLORER_URL } from "./config";
+import { autoWirePqcSigner, setPqcSigner } from "./pqcSigner";
 
 type WalletState = {
   account?: Address;
@@ -45,6 +46,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string>();
 
+  // Set the account and its post-quantum signer together, so the proof buttons always match the wallet.
+  const adopt = useCallback((a?: Address) => {
+    if (a) autoWirePqcSigner(a);
+    else setPqcSigner(null);
+    setAccount(a);
+  }, []);
+
   const connect = useCallback(async () => {
     setError(undefined);
     if (!window.ethereum) {
@@ -55,22 +63,22 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     try {
       const accounts = (await window.ethereum.request({ method: "eth_requestAccounts" })) as Address[];
       await ensureChain();
-      setAccount(accounts[0]);
+      adopt(accounts[0]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not connect.");
     } finally {
       setConnecting(false);
     }
-  }, []);
+  }, [adopt]);
 
   useEffect(() => {
     const eth = window.ethereum;
     if (!eth) return;
-    (eth.request({ method: "eth_accounts" }) as Promise<Address[]>).then((a) => a[0] && setAccount(a[0])).catch(() => {});
-    const onAccounts = (...args: unknown[]) => setAccount((args[0] as Address[])[0]);
+    (eth.request({ method: "eth_accounts" }) as Promise<Address[]>).then((a) => a[0] && adopt(a[0])).catch(() => {});
+    const onAccounts = (...args: unknown[]) => adopt((args[0] as Address[])[0]);
     eth.on?.("accountsChanged", onAccounts as never);
     return () => eth.removeListener?.("accountsChanged", onAccounts as never);
-  }, []);
+  }, [adopt]);
 
   const value = useMemo(() => ({ account, connecting, error, connect }), [account, connecting, error, connect]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

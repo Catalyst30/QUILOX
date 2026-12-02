@@ -6,7 +6,7 @@ import TxNote from "@/components/TxNote";
 import { auctionAbi, fundraiseAbi, vaultAbi } from "@/lib/abis";
 import { publicClient } from "@/lib/clients";
 import { ADDRESSES } from "@/lib/config";
-import { qor, toWei, when } from "@/lib/format";
+import { friendlyError, qor, toWei, when } from "@/lib/format";
 import { hasPqcSigner, signIntent } from "@/lib/pqcSigner";
 import { useTx } from "@/lib/tx";
 import { useWallet } from "@/lib/wallet";
@@ -73,7 +73,7 @@ export default function VaultPage() {
               <p style={{ fontSize: "1.6rem", margin: "0 0 12px" }}>{qor(p.amount)}</p>
               <button className="btn" disabled={busy || p.amount === 0n} onClick={() => send({ address: p.address, abi: p.abi, functionName: "withdraw", done: "Withdrawn." })}>Withdraw</button>{" "}
               {hasPqcSigner() && (
-                <button className="btn ghost" disabled={busy || p.amount === 0n} onClick={() => withdrawWithProof(p.address, p.abi, p.amount).catch(() => {})}>Withdraw with PQ proof</button>
+                <button className="btn ghost" disabled={busy || p.amount === 0n} onClick={() => withdrawWithProof(p.address, p.abi, p.amount).catch((e) => window.alert(friendlyError(e)))}>Withdraw with PQ proof</button>
               )}
             </div>
           ))}

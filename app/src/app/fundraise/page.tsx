@@ -6,7 +6,7 @@ import TxNote from "@/components/TxNote";
 import { fundraiseAbi } from "@/lib/abis";
 import { publicClient } from "@/lib/clients";
 import { ADDRESSES, need } from "@/lib/config";
-import { qor, shortQor, toWei, when } from "@/lib/format";
+import { friendlyError, qor, shortQor, toWei, when } from "@/lib/format";
 import { hasPqcSigner, signIntent } from "@/lib/pqcSigner";
 import { putJson } from "@/lib/storage";
 import { useTx } from "@/lib/tx";
@@ -108,7 +108,8 @@ export default function Fundraise() {
                     Milestone {i + 1}: {m.bps / 100}% · unlocks {when(m.unlockTime)} · {m.released ? "released" : req[i] > 0n ? "release requested" : "pending"}{" "}
                     {me === r.creator.toLowerCase() && st === 2 && !m.released && req[i] === 0n && now >= m.unlockTime && (i === 0 || ms[i - 1].released) && <button className="btn small" disabled={busy} onClick={() => call("requestRelease", [id, BigInt(i)], "Release requested.")}>Request</button>}
                     {me === r.approver.toLowerCase() && st === 2 && req[i] > 0n && !m.released && (<>
-                      {hasPqcSigner() && <button className="btn small" disabled={busy || now < req[i] + r.releaseDelay} onClick={() => approve(id, BigInt(i), r).catch(() => {})}>Approve</button>}{" "}
+                      <button className="btn small" disabled={busy || !hasPqcSigner() || now < req[i] + r.releaseDelay} title={hasPqcSigner() ? undefined : "Needs a wallet that can sign with your ML-DSA-87 key (QoreChain message signing)."} onClick={() => approve(id, BigInt(i), r).catch((e) => window.alert(friendlyError(e)))}>Approve</button>{" "}
+                      {!hasPqcSigner() && <span className="muted small">Approval needs QoreChain message signing in your wallet. </span>}
                       <button className="btn small ghost" disabled={busy} onClick={() => call("rejectRelease", [id, BigInt(i)], "Release rejected.")}>Reject</button>
                     </>)}
                   </p>

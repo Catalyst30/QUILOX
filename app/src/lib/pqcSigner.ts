@@ -2,6 +2,8 @@
 
 import { bytesToHex, hexToBytes, type Abi, type Address, type Hex } from "viem";
 import { publicClient } from "./clients";
+import { COSMOS_CHAIN_ID } from "./config";
+import { toQorAddress } from "./qorAddress";
 
 /**
  * Proof-gated actions (withdrawWithProof, approveRelease) need an ML-DSA-87 signature over the exact bytes
@@ -75,4 +77,31 @@ export function createSignArbitrarySigner(
       return bytesToHex(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
     },
   };
+}
+
+type WalletWithSigning = SignArbitraryProvider & { enable?: (chainId: string) => Promise<unknown> };
+
+/**
+ * Best effort: if this browser has a Keplr-style wallet that exposes `signArbitrary` (QoreX's Cosmos side),
+ * register it so the "Approve" and "Withdraw with PQ proof" buttons work. If it is missing, or it returns
+ * something that is not an ML-DSA-87 signature, the action stops with a clear message and nothing is sent.
+ */
+export function autoWirePqcSigner(account: Address): boolean {
+  setPqcSigner(null);
+  if (typeof window === "undefined") return false;
+  const w = window as unknown as Record<string, unknown>;
+  const provider = (w.qorex ?? w.keplr) as WalletWithSigning | undefined;
+  if (!provider || typeof provider.signArbitrary !== "function") return false;
+  const wrapped: SignArbitraryProvider = {
+    async signArbitrary(chainId, signer, data) {
+      try {
+        await provider.enable?.(chainId);
+      } catch {
+        /* the wallet may not need an explicit enable */
+      }
+      return provider.signArbitrary(chainId, signer, data);
+    },
+  };
+  setPqcSigner(createSignArbitrarySigner(wrapped, COSMOS_CHAIN_ID, toQorAddress(account)));
+  return true;
 }
