@@ -1,6 +1,9 @@
 import Link from "next/link";
 import SealMark from "./SealMark";
 
+const X_URL = "https://x.com/Quilox_onchain";
+const GITHUB_URL = "https://github.com/Catalyst30/QUILOX";
+
 export default function Footer() {
   return (
     <footer className="site-footer">
@@ -24,11 +27,16 @@ export default function Footer() {
           <h4>Account</h4>
           <Link href="/vault">Vault &amp; payouts</Link>
           <Link href="/data">Documents</Link>
-          <Link href="/guide">How to use Quilox</Link>
         </div>
         <div>
           <h4>Network</h4>
           <span className="small">QoreChain Diana testnet</span>
+          <a href={X_URL} target="_blank" rel="noopener noreferrer" style={{ marginTop: 8 }}>
+            X (@Quilox_onchain)
+          </a>
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
         </div>
       </div>
       <div className="foot-base">
