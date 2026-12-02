@@ -9,7 +9,7 @@ const steps = [
   { t: "Fund it", d: "Switch back to the account that holds your test QOR and send about 10 QOR to that qor1… address. Check the end of the address before you confirm." },
   { t: "Wake your post-quantum key", d: "Switch to the Ethereum account and send a small transfer from it (for example 0.1 QOR). That registers your ML-DSA-87 key." },
   { t: "Open an EVM access window", d: "In QoreX open Security, then EVM access window. Choose 1000 blocks, 30 transactions and a spending cap of 5 to 20 QOR. When it runs out, open a new one." },
-  { t: "Connect on Quilox", d: "Tap Connect wallet and approve the Ethereum account. The badge turns green: PQ key ✓ · window live." },
+  { t: "Connect on Quilox", d: "Tap Connect QoreX and approve the Ethereum account. The badge turns green: PQ key ✓ · window live." },
   { t: "Sell or bid", d: "Sell a lot from the top menu. To bid, open a lot, enter your bid and collateral, then tap Seal my bid. The seller and the escrow agent can't bid on their own lot." },
   { t: "Reveal, settle, withdraw", d: "When bidding closes, open the lot and tap Reveal my bid from the same browser you bid in. After the reveal ends, tap Settle auction. Collect your money in Vault & payouts." },
 ];
@@ -56,13 +56,13 @@ export default function GuidePage() {
       <p className="muted small">This updates by itself every 30 seconds for the account you connect.</p>
       <div className="panel">
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          <Tick ok={Boolean(account)} label="Wallet connected" hint="Tap Connect wallet and approve the Ethereum account in QoreX." />
+          <Tick ok={Boolean(account)} label="Wallet connected" hint="Tap Connect QoreX and approve the Ethereum account in QoreX." />
           <Tick ok={Boolean(ok?.registered)} label="Post-quantum key registered" hint="In QoreX, send a small transfer from your Ethereum account (step 3 below)." />
           <Tick ok={Boolean(ok?.live)} label="EVM access window open" hint="In QoreX open Security → EVM access window (step 4 below)." />
         </ul>
         {!account && (
           <p style={{ marginTop: 16 }}>
-            <button className="btn small" onClick={connect} disabled={connecting}>{connecting ? "Connecting…" : "Connect wallet"}</button>
+            <button className="btn small" onClick={connect} disabled={connecting}>{connecting ? "Connecting…" : "Connect QoreX"}</button>
           </p>
         )}
         {ok?.registered && ok.live && (

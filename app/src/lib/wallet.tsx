@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Address } from "viem";
 import { chain, CHAIN_ID, RPC_URL, EXPLORER_URL } from "./config";
 import { autoWirePqcSigner, setPqcSigner } from "./pqcSigner";
+import { findQorex, QOREX_INSTALL_URL } from "./qorex";
+import type { EIP1193Provider } from "viem";
 
 type WalletState = {
   account?: Address;
@@ -15,8 +17,7 @@ type WalletState = {
 const Ctx = createContext<WalletState>({ connecting: false, connect: async () => {} });
 export const useWallet = () => useContext(Ctx);
 
-async function ensureChain() {
-  const eth = window.ethereum!;
+async function ensureChain(eth: EIP1193Provider) {
   const hex = `0x${CHAIN_ID.toString(16)}`;
   try {
     await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] });
@@ -55,29 +56,39 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const connect = useCallback(async () => {
     setError(undefined);
-    if (!window.ethereum) {
-      setError("No EVM wallet detected in this browser.");
-      return;
-    }
     setConnecting(true);
     try {
-      const accounts = (await window.ethereum.request({ method: "eth_requestAccounts" })) as Address[];
-      await ensureChain();
+      const eth = await findQorex();
+      if (!eth) {
+        // QoreX is the only wallet Quilox accepts: send the person to get it.
+        setError("QoreX wallet not found. Install QoreX, then reload this page and connect.");
+        window.open(QOREX_INSTALL_URL, "_blank", "noopener,noreferrer");
+        return;
+      }
+      const accounts = (await eth.request({ method: "eth_requestAccounts" })) as Address[];
+      await ensureChain(eth);
       adopt(accounts[0]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not connect.");
+      setError(e instanceof Error ? e.message : "Could not connect to QoreX.");
     } finally {
       setConnecting(false);
     }
   }, [adopt]);
 
   useEffect(() => {
-    const eth = window.ethereum;
-    if (!eth) return;
-    (eth.request({ method: "eth_accounts" }) as Promise<Address[]>).then((a) => a[0] && adopt(a[0])).catch(() => {});
-    const onAccounts = (...args: unknown[]) => adopt((args[0] as Address[])[0]);
-    eth.on?.("accountsChanged", onAccounts as never);
-    return () => eth.removeListener?.("accountsChanged", onAccounts as never);
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    findQorex().then((eth) => {
+      if (!eth || cancelled) return;
+      (eth.request({ method: "eth_accounts" }) as Promise<Address[]>).then((a) => a[0] && adopt(a[0])).catch(() => {});
+      const onAccounts = (...args: unknown[]) => adopt((args[0] as Address[])[0]);
+      eth.on?.("accountsChanged", onAccounts as never);
+      cleanup = () => eth.removeListener?.("accountsChanged", onAccounts as never);
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
   }, [adopt]);
 
   const value = useMemo(() => ({ account, connecting, error, connect }), [account, connecting, error, connect]);

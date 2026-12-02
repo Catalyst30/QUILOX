@@ -1,5 +1,6 @@
 import { createPublicClient, createWalletClient, custom, http, type Address, type EIP1193Provider } from "viem";
 import { chain, RPC_URL } from "./config";
+import { getActiveQorex } from "./qorex";
 
 export const publicClient = createPublicClient({ chain, transport: http(RPC_URL) });
 
@@ -10,8 +11,9 @@ declare global {
 }
 
 export function walletClient(account: Address) {
-  if (typeof window === "undefined" || !window.ethereum) {
-    throw new Error("No EVM wallet found. Install a wallet that can connect to QoreChain (chain id 9800).");
+  const provider = getActiveQorex();
+  if (typeof window === "undefined" || !provider) {
+    throw new Error("QoreX wallet not found. Install QoreX and connect it to QoreChain (chain id 9800).");
   }
-  return createWalletClient({ account, chain, transport: custom(window.ethereum) });
+  return createWalletClient({ account, chain, transport: custom(provider) });
 }

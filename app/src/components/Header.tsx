@@ -41,7 +41,7 @@ export default function Header() {
           </span>
         ) : (
           <button className="btn small" onClick={connect} disabled={connecting}>
-            {connecting ? "Connecting…" : "Connect wallet"}
+            {connecting ? "Connecting…" : "Connect QoreX"}
           </button>
         )}
       </div>
