@@ -9,8 +9,14 @@
 - **Network:** QoreChain Diana testnet (EVM chain ID 9800)
 - **Wallet:** QoreX. Quilox accepts only QoreX and ignores every other wallet in the browser.
 - **AI usage:** see [AI_USAGE.md](AI_USAGE.md)
+- - **X:** [@Quilox_onchain](https://x.com/Quilox_onchain)
 
 <!-- Demo video: paste the link here -->
+## Demo video
+
+[![Watch the Quilox demo](https://img.youtube.com/vi/A5hE12omGjc/maxresdefault.jpg)](https://youtu.be/A5hE12omGjc)
+
+▶ [Watch the 2:45 demo on YouTube](https://youtu.be/A5hE12omGjc)
 
 ## The problem
 
