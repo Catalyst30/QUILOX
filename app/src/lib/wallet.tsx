@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Address } from "viem";
 import { chain, CHAIN_ID, RPC_URL, EXPLORER_URL } from "./config";
 import { autoWirePqcSigner, setPqcSigner } from "./pqcSigner";
-import { findQorex, getSeenWallets, QOREX_INSTALL_URL } from "./qorex";
+import { findQorex, getDiagnostics, startQorexDiscovery } from "./qorex";
 import type { EIP1193Provider } from "viem";
 
 type WalletState = {
@@ -60,14 +60,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     try {
       const eth = await findQorex();
       if (!eth) {
-        // QoreX is the only wallet Quilox accepts: send the person to get it.
-        const seen = getSeenWallets();
+        // QoreX is the only wallet Quilox accepts.
         setError(
-          `QoreX wallet not found in this browser. Install QoreX, enable it for this site, then reload and try again.${
-            seen.length ? ` (Wallets seen: ${seen.join(", ")})` : " (No wallet extension detected at all.)"
-          }`,
+          `QoreX wallet not found in this browser. Install QoreX, set its site access to "On all sites", reload this page and try again. (${getDiagnostics()})`,
         );
-        window.open(QOREX_INSTALL_URL, "_blank", "noopener,noreferrer");
         return;
       }
       const accounts = (await eth.request({ method: "eth_requestAccounts" })) as Address[];
@@ -83,6 +79,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cleanup: (() => void) | undefined;
     let cancelled = false;
+    startQorexDiscovery();
     findQorex().then((eth) => {
       if (!eth || cancelled) return;
       (eth.request({ method: "eth_accounts" }) as Promise<Address[]>).then((a) => a[0] && adopt(a[0])).catch(() => {});
