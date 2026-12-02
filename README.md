@@ -66,6 +66,36 @@ Deploy block: `11106028`. Explorer: https://explore.qore.network
 
 ## What has been verified
 
+
+## Post-quantum protection (Post-Quantum dApp track)
+
+Every action that moves money or approves a release is gated by QoreChain's post-quantum precompiles.
+
+| Layer | Where | What it does |
+|---|---|---|
+| `PqcLib` | `contracts/libraries/PqcLib.sol` | Wraps the `pqcKeyStatus` and `pqcVerify` precompiles (selector `0xf52bde0a`). Returns false on any anomaly, so a bad call fails closed. |
+| `PqcGuard` | `contracts/base/PqcGuard.sol` | `onlyProvenKey` reverts with `NoProvenPqcKey` unless the sender has a registered, possession-proven ML-DSA-87 key. Signed actions revert with `BadPqcSignature` if `pqcVerify` fails. |
+| `PayoutLedger` | `contracts/base/PayoutLedger.sol` | Shared payout logic. Inherits `PqcGuard`. |
+| `Vault`, `SealedAuction`, `FundraisingVault` | `contracts/` | Withdrawals, payouts and milestone approvals need a proven key, and approvals need an ML-DSA-87 signature. |
+
+Inheritance: `Vault is PqcGuard`. `SealedAuction` and `FundraisingVault` are `PayoutLedger`, which is `PqcGuard`.
+
+`EncryptedRegistry` stores only ML-KEM-1024 public keys and document hashes, so it holds no funds.
+
+### Category requirements
+
+| Requirement | Status |
+|---|---|
+| Foundry tests | 36 passing (`forge test`). They use a mock for the precompiles. |
+| `pqcVerify` | Called through `PqcLib` in `PqcGuard`. Exercised on testnet by a milestone approval signed with the approver's ML-DSA-87 key. |
+| Scoped EVM window | In progress. |
+| Two-stage QCAI audit | In progress. |
+
+## Credits
+
+UI inspired by Arcrypt. No Arcrypt code, logo or media is used.
+
+
 | Check | Status |
 |---|---|
 | 36 contract tests (auctions, fundraising, vault, registry). They use a mock for the post-quantum precompiles, and the on-chain checks below exercise the real ones. | Done |
