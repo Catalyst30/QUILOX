@@ -18,6 +18,9 @@ const flagged = (p: unknown): p is EIP1193Provider =>
   Boolean(p) && Boolean((p as { isQoreX?: boolean; isQorex?: boolean }).isQoreX ?? (p as { isQorex?: boolean }).isQorex);
 
 let active: EIP1193Provider | undefined;
+const seen = new Set<string>();
+/** Names of the wallets this browser announced (for error messages only; none of them is used unless it is QoreX). */
+export const getSeenWallets = () => Array.from(seen);
 
 /** The QoreX provider found most recently, for code that already has a connected account. */
 export const getActiveQorex = () => active;
@@ -33,6 +36,7 @@ function discover(timeoutMs: number): Promise<EIP1193Provider | undefined> {
       resolve(p);
     };
     const onAnnounce = (e: CustomEvent<Eip6963Detail>) => {
+      if (e.detail?.info) seen.add(`${e.detail.info.name} (${e.detail.info.rdns})`);
       if (e.detail?.info && isQorexInfo(e.detail.info)) finish(e.detail.provider);
     };
     window.addEventListener("eip6963:announceProvider", onAnnounce as EventListener);
@@ -51,9 +55,9 @@ function discover(timeoutMs: number): Promise<EIP1193Provider | undefined> {
 }
 
 /** Find the QoreX provider, or undefined if QoreX is not installed in this browser. */
-export async function findQorex(timeoutMs = 600): Promise<EIP1193Provider | undefined> {
+export async function findQorex(timeoutMs = 1500): Promise<EIP1193Provider | undefined> {
   if (typeof window === "undefined") return undefined;
   if (active) return active;
   active = await discover(timeoutMs);
-  return active;
+  return active; // stays undefined (and is searched for again on the next click) if QoreX is not there
 }

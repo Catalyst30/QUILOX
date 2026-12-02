@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Address } from "viem";
 import { chain, CHAIN_ID, RPC_URL, EXPLORER_URL } from "./config";
 import { autoWirePqcSigner, setPqcSigner } from "./pqcSigner";
-import { findQorex, QOREX_INSTALL_URL } from "./qorex";
+import { findQorex, getSeenWallets, QOREX_INSTALL_URL } from "./qorex";
 import type { EIP1193Provider } from "viem";
 
 type WalletState = {
@@ -61,7 +61,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const eth = await findQorex();
       if (!eth) {
         // QoreX is the only wallet Quilox accepts: send the person to get it.
-        setError("QoreX wallet not found. Install QoreX, then reload this page and connect.");
+        const seen = getSeenWallets();
+        setError(
+          `QoreX wallet not found in this browser. Install QoreX, enable it for this site, then reload and try again.${
+            seen.length ? ` (Wallets seen: ${seen.join(", ")})` : " (No wallet extension detected at all.)"
+          }`,
+        );
         window.open(QOREX_INSTALL_URL, "_blank", "noopener,noreferrer");
         return;
       }

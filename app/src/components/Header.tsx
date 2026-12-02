@@ -20,7 +20,7 @@ const links = [
 
 export default function Header() {
   const path = usePathname();
-  const { account, connect, connecting } = useWallet();
+  const { account, connect, connecting, error } = useWallet();
   return (
     <header className="site-header">
       <div className="wrap">
@@ -46,6 +46,11 @@ export default function Header() {
           </button>
         )}
       </div>
+      {error && !account && (
+        <div className="wrap">
+          <div className="note" role="alert" style={{ marginTop: 8 }}>{error}</div>
+        </div>
+      )}
     </header>
   );
 }
