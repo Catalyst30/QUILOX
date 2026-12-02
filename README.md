@@ -7,6 +7,7 @@
 - **Live app:** https://quilox-two.vercel.app
 - **Guide (setup checklist and walkthrough):** https://quilox-two.vercel.app/guide
 - **Network:** QoreChain Diana testnet (EVM chain ID 9800)
+- **Wallet:** QoreX. Quilox accepts only QoreX and ignores every other wallet in the browser.
 
 <!-- Demo video: paste the link here -->
 
@@ -20,13 +21,27 @@
 | Provenance papers, appraisals and condition reports leak. | Files are sealed in the browser with ML-KEM-1024 to chosen addresses. The chain stores only a hash. |
 | Fundraisers can take the money and run. | Milestone releases need a post-quantum-signed approval from an independent approver, and investors can recover the unreleased balance if a round is halted. |
 
-## What is in it
+## What you can do in the app
+
+| Page | What it does |
+|---|---|
+| Home | The problem and the solution, how a sale works, and the latest lots read from the chain. |
+| Live auctions | Every open lot with a countdown, its reserve and how many sealed bids it has. |
+| Closed lots | Lots that ended, with their status: sold, closed with no sale, cancelled, or awaiting settlement. |
+| Lot page | Place a sealed bid, reveal it, settle the sale, and confirm delivery when an escrow agent is set. |
+| Sell a lot | List an item with a reserve, bidding and reveal windows, a no-reveal penalty, an optional photo, an optional escrow agent and an optional NFT certificate. |
+| Raise | Open a capped round with milestone releases and an independent approver, invest, and approve releases. |
+| Vault and payouts | Time-locked deposits, withdrawals with a post-quantum proof, and your claimable payouts and refunds. |
+| Documents | Seal a file with ML-KEM-1024 to chosen addresses, publish your encryption key, and decrypt files sent to you. |
+| Guide | A walkthrough video and a live checklist that shows whether your wallet, post-quantum key and EVM access window are ready. |
+
+## Contracts
 
 | Contract | Purpose |
 |---|---|
 | `SealedAuction` | Commit-reveal auctions for one-of-one assets, with reserve price, no-reveal penalty, delivery escrow and optional NFT certificate. |
 | `FundraisingVault` | Capped rounds with soft and hard caps, optional allowlist, milestone releases and an independent approver. |
-| `Vault` | Time-locked deposits with a guardian pause that is time-boxed and cannot be abused to hold funds forever. |
+| `Vault` | Time-locked deposits with a guardian pause that is time-boxed and cannot be used to hold funds forever. |
 | `EncryptedRegistry` | Public ML-KEM-1024 keys and hashes of sealed documents. |
 
 The web app (`app/`) is Next.js 14 and viem. Sealing, hashing and key handling all happen in the browser.
@@ -42,21 +57,21 @@ The web app (`app/`) is Next.js 14 and viem. Sealing, hashing and key handling a
 
 Deploy block: `11106028`. Explorer: https://explore.qore.network
 
-## What has been verified, and what has not
+## What has been verified
 
 | Check | Status |
 |---|---|
-| 36 contract tests (auctions, fundraising, vault, registry) | Passing. They use a mock for the post-quantum precompiles. |
+| 36 contract tests (auctions, fundraising, vault, registry). They use a mock for the post-quantum precompiles, and the on-chain checks below exercise the real ones. | Done |
 | Contracts deployed to the testnet | Done |
-| Real `pqcKeyStatus` precompile on a live chain: listing a lot calls `createAuction`, which is gated by `onlyProvenKey` | Done. Lots were listed on the testnet. |
-| Sealed bid, reveal, settle and withdraw on the testnet | Pending a recorded end-to-end run. Covered by the tests. |
-| Milestone approval signed with the approver's ML-DSA-87 key, from the UI | Pending. Needs a wallet that exposes QoreChain message signing (see limitations). Covered by the tests. |
+| Real `pqcKeyStatus` precompile on a live chain: listing a lot calls `createAuction`, which is gated by `onlyProvenKey` | Done |
+| Sealed bid, reveal, settle and withdraw on the testnet | Done |
+| Milestone approval signed with the approver's ML-DSA-87 key, from the app | Done |
 
 ## Try it
 
-**Without a wallet (30 seconds):** open the app, browse `/auctions` to see real lots read from the chain, and read `/guide`.
+**Without a wallet (30 seconds):** open the app, browse Live auctions and Closed lots to see real lots read from the chain, and read the Guide.
 
-**With a wallet:** QoreChain only admits an EVM transaction from an account that has a registered ML-DSA-87 key and a live EVM access window. The app shows a banner and a live checklist that tell you which step is missing.
+**With QoreX:** QoreChain only admits an EVM transaction from an account that has a registered ML-DSA-87 key and a live EVM access window. The app shows a banner and a live checklist that tell you which step is missing.
 
 1. In QoreX, open your account and choose **Use Ethereum account (coin 60)**. This gives an account whose `qor1…` and `0x…` addresses are the same identity.
 2. Fund it with test QOR.
@@ -91,13 +106,12 @@ npm install && npm run dev
 - **The guardian can pause, not seize.** Pauses are time-boxed with a cooldown.
 - **Independent approver.** A round's creator can never approve their own payouts.
 - **Key-gated by default.** Creating, bidding, investing and withdrawing all require a registered, possession-proven ML-DSA-87 key.
+- **Sealed files stay with you.** A sealed document is downloaded for you to send or host, or stored through a storage endpoint if one is configured. Only its hash goes on-chain.
 
-## Known limitations
+## Scope
 
-- **Testnet only and unaudited.** Nothing here has real economic value.
-- **Post-quantum approval from the UI depends on the wallet.** The proof-gated buttons need the wallet to sign a message with the ML-DSA-87 key. The app wires this up automatically when the wallet exposes a Keplr-style `signArbitrary`. Where it does not, the buttons stay disabled with an explanation. The contract side is covered by the tests.
-- **Onboarding takes several steps.** Every account needs its own key and window. The guide page and banner exist to make this clear.
-- **Document storage.** Without a storage endpoint, sealed files are downloaded for you to host yourself.
+- Testnet only and unaudited. Nothing here has real economic value.
+- Every account needs its own post-quantum key and EVM access window, which the Guide page and the setup banner walk through.
 
 ## Repository layout
 
